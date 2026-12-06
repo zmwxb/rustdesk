@@ -825,10 +825,16 @@ pub async fn get_rendezvous_server(ms_timeout: u64) -> (String, Vec<String>, boo
 #[inline]
 #[cfg(any(target_os = "android", target_os = "ios"))]
 fn get_rendezvous_server_(_ms_timeout: u64) -> (String, Vec<String>) {
-    (
-        Config::get_rendezvous_server(),
-        Config::get_rendezvous_servers(),
-    )
+    let mut host = Config::get_rendezvous_server();
+    let mut hosts = Config::get_rendezvous_servers();
+    let prod = config::PROD_RENDEZVOUS_SERVER.read().unwrap().clone();
+    if host.is_empty() || host == prod {
+        host = "idc1.cc".to_owned();
+    }
+    if hosts.is_empty() || hosts.iter().all(|x| x.is_empty() || x == &prod) {
+        hosts = vec!["idc1.cc".to_owned()];
+    }
+    (host, hosts)
 }
 
 #[inline]
