@@ -1530,20 +1530,6 @@ jobs:
               reltype: release,
               suffix: "",
             }
-          - {
-              arch: armv7,
-              target: armv7-linux-androideabi,
-              os: ubuntu-24.04,
-              reltype: release,
-              suffix: "",
-            }
-          - {
-              arch: x86_64,
-              target: x86_64-linux-android,
-              os: ubuntu-24.04,
-              reltype: release,
-              suffix: "",
-            }
     steps:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
@@ -1603,6 +1589,11 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+
+      - name: Set default server to idc1.cc
+        run: |
+          sed -i 's#"rs-ny.rustdesk.com"#"idc1.cc"#' libs/hbb_common/src/config.rs
+          grep -n 'RENDEZVOUS_SERVERS' libs/hbb_common/src/config.rs
 
       - name: Check JNI natives are in ffi.FFI
         # Custom clients rename com.carriez.flutter_hbb; only ffi.FFI keeps its name.
